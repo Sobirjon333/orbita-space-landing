@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBITA — Private flights to orbit and the Moon</title>
+<meta name="claude:search" content="A cinematic single-page website for a fictional private spaceflight company. Scrolling flies the visitor from Earth's horizon to orbit and on to the Moon in 3D, with live telemetry; below are mission packages, an interactive capsule cutaway, a training timeline, a launch countdown and a booking form. Dark space look with a coral ignition accent, like a premium launch or space-tourism landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060b;--s1:#0c0e17;--s2:#141826;--line:#232838;--ink:#eef0f6;--mut:#9aa1b5;--acc:#ff6a4a;--ice:#8fb8ff;--disp:'Unbounded',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.6vw,56px)}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;background:var(--acc);color:#140703;font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer;transition:transform .4s var(--ease),box-shadow .4s}
+.btn:hover{box-shadow:0 0 40px -6px var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.rv{opacity:0;transform:translateY(40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+#loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+#loader div{font-family:var(--mono);font-size:13px;color:var(--mut);text-align:center}
+#loader b{display:block;font-family:var(--disp);font-size:56px;color:var(--ink);font-weight:500}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .4s}
+nav.solid{background:rgba(5,6,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:72px}
+.logo{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.12em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);position:relative}
+.logo i::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:var(--acc);top:-5px;right:-3px}
+nav ul{display:flex;gap:26px;list-style:none;margin:0 0 0 auto;padding:0;font-size:15px}
+nav ul a{text-decoration:none;color:var(--mut);transition:color .3s}nav ul a:hover{color:var(--ink)}
+nav .btn{min-height:42px;padding:0 20px;font-size:15px}
+@media(max-width:820px){nav ul{display:none}nav .btn{margin-left:auto}}
+</style>
+<div id="loader" aria-hidden="true"><div><b id="ld">000</b>Fuelling the engines</div></div>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top"><i></i>ORBITA</a>
+  <ul><li><a href="#missions">Missions</a></li><li><a href="#capsule">Capsule</a></li><li><a href="#training">Training</a></li><li><a href="#launch">Next launch</a></li></ul>
+  <a class="btn" href="#book">Reserve a seat</a>
+</div></nav>
+
+<style>
+#hero{position:relative;height:100vh;height:100svh;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,6,11,.78),rgba(5,6,11,.25) 45%,transparent 60%),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(5,6,11,.85))}
+.cap h2,.cap p{text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.cap{position:absolute;left:clamp(16px,6vw,96px);bottom:clamp(96px,16vh,170px);max-width:620px;opacity:0}
+.cap.first{opacity:1;bottom:auto;top:clamp(110px,22vh,220px)}
+.cap h1{font-size:clamp(44px,8vw,112px)}
+.cap h2{font-size:clamp(30px,4.6vw,60px)}
+.cap p{margin-top:18px;font-size:clamp(16px,1.5vw,19px);color:#c9cede;max-width:470px}
+.cap .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.big{font-family:var(--mono);color:var(--acc);font-size:14px;margin-bottom:14px;display:block}
+.hud{position:absolute;right:clamp(16px,4vw,48px);top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12px;color:var(--mut);display:grid;gap:18px;text-align:right}
+.hud b{display:block;font-size:22px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.bar{position:absolute;left:clamp(16px,6vw,96px);right:clamp(16px,6vw,96px);bottom:36px;height:2px;background:var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.bar span{position:absolute;top:12px;font-family:var(--mono);font-size:11px;color:var(--mut);transform:translateX(-50%)}
+.hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:8px}
+.hint i{width:1px;height:34px;background:linear-gradient(var(--ink),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:700px){.hud{top:auto;bottom:90px;transform:none;grid-template-columns:repeat(3,auto);gap:16px;right:16px;left:16px;text-align:left}.hud b{font-size:16px}.cap{bottom:200px}.bar span{display:none}.hint{display:none}}
+</style>
+<section id="hero" aria-label="Flight from Earth to the Moon">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="vig"></div>
+  <div class="cap first" id="c0">
+    <h1>Leave<br>the planet.</h1>
+    <p>Private flights to the edge of space, to orbit and around the Moon. Scroll to launch.</p>
+    <div class="row"><a class="btn" href="#missions">Choose a mission</a><a class="btn ghost" href="#launch">Next launch</a></div>
+  </div>
+  <div class="cap" id="c1"><span class="big">ALT 100 KM</span><h2>The Kármán line.</h2><p>The edge of space. The sky turns black, Earth's curve fills the window, and four minutes of weightlessness begin.</p></div>
+  <div class="cap" id="c2"><span class="big">ALT 400 KM · 27,600 KM/H</span><h2>Sixteen sunrises a day.</h2><p>In low orbit you circle the planet every 90 minutes. Day and night pass under your window like weather.</p></div>
+  <div class="cap" id="cm"><span class="big">DAY 2 · COAST</span><h2>Nothing but black<br>and silver ahead.</h2><p>Engines off. Earth falls away behind you while the Moon grows a little larger every hour.</p></div>
+  <div class="cap" id="c3"><span class="big">DIST 384,400 KM</span><h2>The far side of the Moon.</h2><p>Few people have ever seen it with their own eyes. Selene swings you around it and brings you home.</p></div>
+  <div class="hud" aria-hidden="true">
+    <div>Altitude<b id="hAlt">0 km</b></div>
+    <div>Velocity<b id="hVel">0 km/h</b></div>
+    <div>Mission time<b id="hT">T+00:00:00</b></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="hBar"></i><span style="left:0">Launch</span><span style="left:25%">Kármán line</span><span style="left:50%">Orbit</span><span style="left:100%">Moon</span></div>
+  <div class="hint" id="hint"><i></i>Scroll</div>
+</section>
+
+<style>
+section.band{padding:clamp(90px,13vw,170px) 0}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:56px}
+.head p{color:var(--mut);font-size:17px;max-width:460px}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}}
+.ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:960px){.ms{grid-template-columns:minmax(0,1fr)}}
+.m{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px;transition:transform .6s var(--ease),border-color .4s}
+.m:hover{transform:translateY(-6px);border-color:#3a4157}
+.m svg{width:100%;height:auto;display:block;border-radius:16px;background:#080a12}
+.m h3{font-size:26px}
+.m .t{color:var(--mut)}
+.m dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:15px}
+.m dt{color:var(--mut)}.m dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.m .pr{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid var(--line)}
+.m .pr b{font-family:var(--disp);font-size:22px;font-weight:500}
+.m.hot{background:linear-gradient(180deg,#1a1210,var(--s1) 55%);border-color:#4a2a22}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+</style>
+<section class="band" id="missions">
+  <div class="wrap">
+    <div class="head rv"><h2>Three ways<br>off the ground.</h2><p>Every mission flies four guests and one commander. Training, medical checks and the flight suit are included.</p></div>
+    <div class="ms" id="msList"></div>
+    <p class="note">ORBITA is a fictional company; missions and prices are sample content.</p>
+  </div>
+</section>
+
+<style>
+#capsule{background:var(--s1);border-block:1px solid var(--line)}
+.cp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:900px){.cp{grid-template-columns:minmax(0,1fr)}}
+.cv{position:relative}
+.cv svg{width:100%;height:auto;display:block}
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.spot::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 6px rgba(255,106,74,.25)}
+.spot::after{content:'';position:absolute;inset:6px;border-radius:50%;border:1px solid var(--acc);animation:ping 2.2s infinite}
+.spot[aria-pressed=true]::before{background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.25)}
+@keyframes ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.info{background:var(--s2);border:1px solid var(--line);border-radius:24px;padding:32px;min-height:280px}
+.info .k{font-family:var(--mono);font-size:13px;color:var(--acc)}
+.info h3{font-size:30px;margin:12px 0 14px}
+.info p{color:#c3c8d6}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+</style>
+<section class="band" id="capsule">
+  <div class="wrap">
+    <div class="head rv"><h2>Inside the<br>Halo capsule.</h2><p>Built around one idea: the biggest window ever flown on a crewed spacecraft. Tap a point to look closer.</p></div>
+    <div class="cp">
+      <div class="cv rv">
+        <svg viewBox="0 0 640 460" role="img" aria-label="Cutaway drawing of the Halo capsule with window, seats, life support and heat shield">
+          <defs>
+            <linearGradient id="hull" x1="0" x2="1"><stop offset="0" stop-color="#2a3045"/><stop offset=".5" stop-color="#c9cfdc"/><stop offset="1" stop-color="#3b4258"/></linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff" stop-opacity=".55"/><stop offset="1" stop-color="#1c2a55" stop-opacity=".9"/></linearGradient>
+            <radialGradient id="heat" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ff6a4a"/><stop offset="1" stop-color="#5a1a10"/></radialGradient>
+          </defs>
+          <ellipse cx="320" cy="430" rx="250" ry="16" fill="#000" opacity=".5"/>
+          <path d="M210 60 L430 60 L560 360 Q320 410 80 360 Z" fill="url(#hull)"/>
+          <path d="M226 78 L414 78 L534 352 Q320 394 106 352 Z" fill="#0b0e18"/>
+          <path d="M230 64 L410 64 L420 110 Q320 128 220 110 Z" fill="url(#glass)" stroke="#8fb8ff" stroke-opacity=".6"/>
+          <path d="M252 72 L300 72 L292 112 L244 108Z" fill="#fff" opacity=".18"/>
+          <g fill="#2b3350" stroke="#4b5576">
+            <rect x="170" y="235" width="70" height="20" rx="8"/><rect x="232" y="185" width="16" height="70" rx="6"/>
+            <rect x="260" y="235" width="70" height="20" rx="8"/><rect x="322" y="185" width="16" height="70" rx="6"/>
+            <rect x="350" y="235" width="70" height="20" rx="8"/><rect x="412" y="185" width="16" height="70" rx="6"/>
+          </g>
+          <g stroke="#3d4663" stroke-width="2" fill="none"><path d="M150 300 H490"/><path d="M170 320 H470"/></g>
+          <g fill="#1d2234" stroke="#4b5576"><rect x="128" y="290" width="60" height="44" rx="6"/><rect x="452" y="290" width="60" height="44" rx="6"/></g>
+          <g fill="#7cf0b0"><circle cx="142" cy="304" r="3"/><circle cx="154" cy="304" r="3"/><circle cx="466" cy="304" r="3" fill="#ff6a4a"/></g>
+          <path d="M80 360 Q320 410 560 360 L548 384 Q320 432 92 384 Z" fill="url(#heat)"/>
+          <g stroke="#ff9a7f" stroke-opacity=".35"><path d="M140 392 L150 380M220 404 L228 390M320 410 L320 396M420 404 L412 390M500 392 L490 380"/></g>
+        </svg>
+        <div id="spots"></div>
+      </div>
+      <div class="info rv" aria-live="polite">
+        <span class="k" id="iK"></span><h3 id="iH"></h3><p id="iP"></p>
+        <div class="tabs" id="tabs"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tl{display:grid;gap:14px}
+.st{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
+.st .w{font-family:var(--mono);font-size:13px;color:var(--mut)}
+.st h3{font-size:22px;font-weight:500}
+.st .tr{height:10px;background:var(--s2);border-radius:99px;position:relative;overflow:hidden}
+.st .tr i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--acc);transform-origin:left;transform:scaleX(0)}
+.st p{grid-column:2/-1;color:var(--mut);font-size:15px;margin-top:-8px}
+@media(max-width:760px){.st{grid-template-columns:minmax(0,1fr);gap:10px}.st p{grid-column:auto;margin:0}}
+</style>
+<section class="band" id="training">
+  <div class="wrap">
+    <div class="head rv"><h2>Twelve weeks<br>to lift-off.</h2><p>No prior experience needed. Our flight surgeons and instructors take you from the first medical to the launch pad.</p></div>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<style>
+#launch{position:relative;overflow:hidden;background:radial-gradient(80% 120% at 85% 110%,#3a130b 0%,transparent 60%),var(--bg)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end}
+@media(max-width:900px){.ln{grid-template-columns:minmax(0,1fr)}}
+.ln .meta{color:var(--mut);margin-top:18px;font-size:17px}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:56px}
+.cd div{background:rgba(20,24,38,.7);border:1px solid var(--line);border-radius:20px;padding:24px 20px}
+.cd b{display:block;font-family:var(--disp);font-weight:500;font-size:clamp(34px,6vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.cd span{font-size:14px;color:var(--mut)}
+@media(max-width:520px){.cd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="launch">
+  <div class="wrap">
+    <div class="ln rv">
+      <div><h2>Halo-07 lifts off in</h2><p class="meta">21 March 2027 · 06:00 Tashkent time · Pad 2, Baikonur. Two seats left.</p></div>
+      <a class="btn" href="#book">Take a seat</a>
+    </div>
+    <div class="cd rv" aria-live="off"><div><b id="cdD">—</b><span>days</span></div><div><b id="cdH">—</b><span>hours</span></div><div><b id="cdM">—</b><span>minutes</span></div><div><b id="cdS">—</b><span>seconds</span></div></div>
+  </div>
+</section>
+
+<style>
+.bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px}
+@media(max-width:900px){.bk{grid-template-columns:minmax(0,1fr)}}
+.bk>div>p{color:var(--mut);margin-top:20px;max-width:420px;font-size:17px}
+form{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:32px;display:grid;gap:18px}
+label{display:grid;gap:8px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,select:focus{border-color:var(--acc);outline:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+#ok{display:none;padding:18px;border-radius:14px;background:#12241b;color:#9ff0c4;font-size:15px}
+</style>
+<section class="band" id="book">
+  <div class="wrap bk">
+    <div class="rv"><h2>Reserve<br>your seat.</h2><p>Leave your details and a mission specialist will call within one working day to talk through dates, medicals and payment.</p></div>
+    <form id="f" class="rv" novalidate>
+      <div class="two"><label>Full name<input id="fn" name="name" autocomplete="name" required></label><label>Email<input id="fe" name="email" type="email" autocomplete="email" required></label></div>
+      <div class="two"><label>Mission<select id="fm" name="mission"><option>Kármán — suborbital</option><option selected>Halo — orbital</option><option>Selene — lunar</option></select></label><label>Seats<select id="fs" name="seats"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+      <button class="btn" type="submit" style="justify-self:start">Send request</button>
+      <p id="ok" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:48px 0 40px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center}
+footer .logo{color:var(--ink)}
+footer ul{display:flex;flex-wrap:wrap;gap:22px;list-style:none;padding:0;margin:0}
+footer ul a{text-decoration:none}footer ul a:hover{color:var(--ink)}
+footer small{margin-left:auto}
+</style>
+<footer><div class="wrap">
+  <a class="logo" href="#top"><i></i>ORBITA</a>
+  <ul><li><a href="#missions">Missions</a></li><li><a href="#capsule">Capsule</a></li><li><a href="#training">Training</a></li><li><a href="#book">Book</a></li></ul>
+  <small>Concept site · ORBITA is fictional · © 2026</small>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content ---------- */
+const missions=[
+ {n:'Kármán',t:'Suborbital hop to the edge of space.',d:[['Altitude','100 km'],['Flight','11 minutes'],['Weightless','4 minutes'],['Training','3 weeks']],p:'$450,000',orbit:'sub'},
+ {n:'Halo',t:'Three days in low Earth orbit.',d:[['Altitude','400 km'],['Flight','3 days'],['Orbits','48'],['Training','12 weeks']],p:'$8.5M',orbit:'leo',hot:1},
+ {n:'Selene',t:'A free-return loop around the Moon.',d:[['Distance','384,400 km'],['Flight','9 days'],['Far side','yes'],['Training','24 weeks']],p:'$85M',orbit:'moon'}];
+const art={
+ sub:'<path d="M30 150 Q160 20 290 150" stroke="#ff6a4a" stroke-width="2" fill="none" stroke-dasharray="4 6"/><path d="M0 150 Q160 120 320 150 L320 180 L0 180Z" fill="#1d3b78"/><circle cx="160" cy="58" r="5" fill="#fff"/>',
+ leo:'<circle cx="160" cy="95" r="46" fill="#1d3b78"/><path d="M128 80 q14 -10 26 2 q10 8 -4 16 q-14 4 -22 -18Z" fill="#2f6b45"/><ellipse cx="160" cy="95" rx="120" ry="34" stroke="#ff6a4a" stroke-width="2" fill="none" transform="rotate(-14 160 95)"/><circle cx="276" cy="70" r="5" fill="#fff"/>',
+ moon:'<circle cx="62" cy="110" r="30" fill="#1d3b78"/><circle cx="268" cy="72" r="18" fill="#b9bcc6"/><path d="M88 98 C170 40 250 30 286 66 C300 96 250 110 200 104 C150 98 110 120 88 122" stroke="#ff6a4a" stroke-width="2" fill="none" stroke-dasharray="4 6"/>'};
+$('#msList').innerHTML=missions.map(m=>`<article class="m rv${m.hot?' hot':''}">
+ <svg viewBox="0 0 320 180" aria-hidden="true">${stars(18)}${art[m.orbit]}</svg>
+ <div><h3>${m.n}</h3><p class="t">${m.t}</p></div>
+ <dl>${m.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+ <div class="pr"><b>${m.p}</b><a class="btn ghost" href="#book" style="min-height:44px">Book</a></div></article>`).join('');
+function stars(n){let s='';for(let i=0;i<n;i++)s+=`<circle cx="${(i*73)%320}" cy="${(i*41)%180}" r="${i%3?0.8:1.3}" fill="#fff" opacity=".5"/>`;return s}
+
+const parts=[
+ {k:'01 — View',h:'The Halo window',p:'A 1.9-metre sapphire-coated dome above the cabin. Lie back in your seat and the whole planet is in front of you, with no frame in the way.',x:50,y:20},
+ {k:'02 — Seats',h:'Moulded to you',p:'Each seat is cast from a scan of your body during training, so launch and re-entry forces spread evenly across your back.',x:45,y:48},
+ {k:'03 — Life support',h:'Air, water, warmth',p:'Two independent systems keep the cabin at 22 °C and sea-level pressure. Either one can run the whole mission alone.',x:24,y:67},
+ {k:'04 — Heat shield',h:'Home through the fire',p:'An ablative base takes re-entry at 1,600 °C while the cabin stays at room temperature. You watch the plasma glow through the window.',x:50,y:86}];
+const spots=$('#spots'),tabs=$('#tabs');
+spots.innerHTML=parts.map((p,i)=>`<button class="spot" style="left:${p.x}%;top:${p.y}%" aria-label="${p.h}" data-i="${i}"></button>`).join('');
+tabs.innerHTML=parts.map((p,i)=>`<button data-i="${i}">${p.h}</button>`).join('');
+function pick(i){const p=parts[i];$('#iK').textContent=p.k;$('#iH').textContent=p.h;$('#iP').textContent=p.p;
+ document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i))}
+document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));pick(0);
+
+const steps=[
+ {w:'Week 1',h:'Medical and fitness',p:'A full flight medical with our surgeons, then a fitness plan built for your body.',a:0,b:9},
+ {w:'Weeks 2–5',h:'Centrifuge and pressure',p:'Feel launch forces of up to 4 g on the ground, and learn to breathe and move in a pressure suit.',a:9,b:42},
+ {w:'Weeks 6–8',h:'Zero-g flights',p:'Parabolic flights give you 30-second bursts of weightlessness until floating feels normal.',a:42,b:67},
+ {w:'Weeks 9–11',h:'Capsule simulator',p:'Full mission rehearsals with your crew: launch, orbit, emergencies and re-entry.',a:67,b:92},
+ {w:'Week 12',h:'Quarantine and launch',p:'Two quiet days at the cosmodrome, a walk to the pad, and lift-off.',a:92,b:100}];
+$('#tl').innerHTML=steps.map(s=>`<div class="st rv"><span class="w">${s.w}</span><h3>${s.h}</h3><div class="tr"><i style="left:${s.a}%;width:${s.b-s.a}%"></i></div><p>${s.p}</p></div>`).join('');
+
+/* countdown (06:00 Tashkent = 01:00 UTC) */
+const T=Date.UTC(2027,2,21,1,0,0);const pad=n=>String(n).padStart(2,'0');
+function tick(){let d=Math.max(0,T-Date.now())/1000;$('#cdD').textContent=Math.floor(d/86400);$('#cdH').textContent=pad(Math.floor(d%86400/3600));$('#cdM').textContent=pad(Math.floor(d%3600/60));$('#cdS').textContent=pad(Math.floor(d%60))}
+tick();setInterval(tick,1000);
+
+$('#f').addEventListener('submit',e=>{e.preventDefault();const n=$('#fn').value.trim(),m=$('#fe').value.trim(),ok=$('#ok');
+ if(!n||!/^\S+@\S+\.\S+$/.test(m)){ok.style.display='block';ok.style.background='#2a1310';ok.style.color='#ffb4a3';ok.textContent='Please add your name and a valid email.';return}
+ ok.style.display='block';ok.style.background='';ok.style.color='';ok.textContent=`Thanks, ${n}. Your ${$('#fm').value} request for ${$('#fs').value} seat(s) is noted. This is a demo page, so nothing was sent.`;});
+
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>40),{passive:true});
+
+/* ---------- 3D scene ---------- */
+const canvas=$('#gl');let P=0,ready=false,draw=()=>{};
+const ld=$('#ld');let lp=0;const li=setInterval(()=>{lp=Math.min(lp+7,ready?100:92);ld.textContent=String(lp).padStart(3,'0');if(lp>=100){clearInterval(li);$('#loader').classList.add('done')}},40);
+
+if(window.THREE){
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.01,2000);
+ const SUN=new THREE.Vector3(-1,.35,.6).normalize();
+ const noise=`vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 pm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 ti(vec4 r){return 1.79284291400159-.85373472095314*r;}
+ float sn(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=m289(i);vec4 p=pm(pm(pm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 nr=ti(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=nr.x;p1*=nr.y;p2*=nr.z;p3*=nr.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}
+ float fbm(vec3 p){float f=0.,a=.5;for(int i=0;i<6;i++){f+=a*sn(p);p*=2.03;a*=.5;}return f;}`;
+ const vs=`varying vec3 vN;varying vec3 vP;varying vec3 vW;void main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+ const earthMat=new THREE.ShaderMaterial({uniforms:{uSun:{value:SUN},uT:{value:0},uCam:{value:new THREE.Vector3()}},vertexShader:vs,fragmentShader:`uniform vec3 uSun;uniform float uT;uniform vec3 uCam;varying vec3 vN;varying vec3 vP;varying vec3 vW;${noise}
+ void main(){vec3 p=normalize(vP);float n=fbm(p*1.7+vec3(3.1,1.7,.4));float land=smoothstep(.05,.09,n);
+ float lat=abs(p.y);vec3 ocean=mix(vec3(.01,.05,.16),vec3(.02,.16,.36),smoothstep(-.3,.05,n));
+ float dry=smoothstep(.0,.5,fbm(p*4.+7.));vec3 ground=mix(vec3(.07,.2,.08),vec3(.42,.33,.18),dry*(1.-lat));
+ vec3 col=mix(ocean,ground,land);col=mix(col,vec3(.92,.95,1.),smoothstep(.78,.9,lat+n*.15));
+ float cl=smoothstep(.15,.6,fbm(p*3.2+vec3(uT*.012,0.,uT*.006)));
+ vec3 N=normalize(vN);float d=dot(N,uSun);float day=smoothstep(-.12,.25,d);
+ vec3 V=normalize(uCam-vW);vec3 H=normalize(uSun+V);float spec=pow(max(dot(N,H),0.),60.)*(1.-land)*.9;
+ vec3 lit=col*(.06+1.1*max(d,0.))+spec*vec3(1.,.9,.8);lit=mix(lit,vec3(1.)*(.08+1.05*max(d,0.)),cl*.85);
+ float city=land*(1.-cl)*smoothstep(.55,.8,sn(p*60.))*smoothstep(.4,.75,sn(p*9.+2.))*(1.-lat);
+ vec3 night=vec3(1.,.62,.3)*city*1.6;
+ vec3 c=mix(night,lit,day);float fr=pow(1.-max(dot(N,V),0.),3.);c+=vec3(.3,.55,1.)*fr*(.06+.4*max(d+.1,0.));
+ gl_FragColor=vec4(c,1.);}`});
+ const earth=new THREE.Mesh(new THREE.SphereGeometry(1,128,128),earthMat);scene.add(earth);earth.rotation.x=-1.15;
+ const atmo=new THREE.Mesh(new THREE.SphereGeometry(1.045,96,96),new THREE.ShaderMaterial({uniforms:{uSun:{value:SUN},uCam:{value:new THREE.Vector3()}},vertexShader:vs,
+ fragmentShader:`uniform vec3 uSun;uniform vec3 uCam;varying vec3 vN;varying vec3 vW;void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vW);float r=pow(1.-abs(dot(N,V)),4.5);float l=smoothstep(-.35,.5,dot(N,uSun));gl_FragColor=vec4(vec3(.35,.62,1.)*r*l*2.2,r*l);}`,
+ side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(atmo);
+ const moonMat=new THREE.ShaderMaterial({uniforms:{uSun:{value:SUN}},vertexShader:vs,fragmentShader:`uniform vec3 uSun;varying vec3 vN;varying vec3 vP;${noise}
+ void main(){vec3 p=normalize(vP);float n=fbm(p*3.);float mare=smoothstep(.1,.35,fbm(p*1.3+5.));float cr=0.;for(int i=0;i<3;i++){float s=sn(p*(8.+float(i)*9.));cr+=smoothstep(.55,.62,s)-smoothstep(.62,.8,s)*.6;}
+ vec3 col=mix(vec3(.62,.61,.6),vec3(.33,.33,.35),mare)+n*.1+cr*.06;float d=max(dot(normalize(vN),uSun),0.);gl_FragColor=vec4(col*(.02+1.15*pow(d,.8)),1.);}`});
+ const MOONPOS=new THREE.Vector3(8,2.4,-30);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(.9,96,96),moonMat);moon.position.copy(MOONPOS);scene.add(moon);
+ const sg=new THREE.BufferGeometry(),N=7000,pos=new Float32Array(N*3),sz=new Float32Array(N);
+ for(let i=0;i<N;i++){const r=200+Math.random()*500,u=Math.random()*2-1,a=Math.random()*6.283,s=Math.sqrt(1-u*u);pos[i*3]=r*s*Math.cos(a);pos[i*3+1]=r*u;pos[i*3+2]=r*s*Math.sin(a);sz[i]=Math.random()<.04?3.2:Math.random()*1.6+.4}
+ sg.setAttribute('position',new THREE.BufferAttribute(pos,3));sg.setAttribute('size',new THREE.BufferAttribute(sz,1));
+ const starsM=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:{uPR:{value:renderer.getPixelRatio()},uT:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute float size;uniform float uPR;uniform float uT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*uPR;vA=.55+.45*sin(uT*1.5+position.x*.13+position.y*.07);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.92,.95,1.),smoothstep(.5,0.,d)*vA);}`}));scene.add(starsM);
+
+ /* camera path: [progress, camPos, lookAt] */
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const keys=[
+  [0,   V(0,1.08,.55),  V(0,1.25,-3)],
+  [.22, V(0,1.35,1.5),  V(0,.6,-2)],
+  [.48, V(.3,.8,4.4),   V(-1.05,.1,0)],
+  [.72, V(3,1.5,-10),   MOONPOS],
+  [1,   V(6.7,2.8,-27.3),V(7.4,2.4,-30)]];
+ const ss=t=>t*t*(3-2*t),tmpA=V(0,0,0),tmpB=V(0,0,0);
+ function camAt(p){let i=0;while(i<keys.length-2&&p>keys[i+1][0])i++;const a=keys[i],b=keys[i+1],t=ss(Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0]))));
+  cam.position.lerpVectors(a[1],b[1],t);tmpA.lerpVectors(a[2],b[2],t);cam.lookAt(tmpA)}
+ function size(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?58:40;cam.updateProjectionMatrix()}
+ new ResizeObserver(size).observe(canvas);size();
+ const t0=performance.now();
+ draw=()=>{const t=(performance.now()-t0)/1000;earth.rotation.y=t*.02+P*1.2;moon.rotation.y=t*.01;earthMat.uniforms.uT.value=t;starsM.material.uniforms.uT.value=t;
+  camAt(P);earthMat.uniforms.uCam.value.copy(cam.position);atmo.material.uniforms.uCam.value.copy(cam.position);renderer.render(scene,cam)};
+ window.__orbita={set:p=>{P=p;hud(p);draw()}};
+ let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe(canvas);
+ const loop=()=>{if(on)draw();requestAnimationFrame(loop)};
+ if(reduce){P=.48;draw()}else requestAnimationFrame(loop);
+}
+ready=true;
+
+/* ---------- HUD + scroll ---------- */
+const lerpK=(k,p)=>{let i=0;while(i<k.length-2&&p>k[i+1][0])i++;const a=k[i],b=k[i+1],t=Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0])));return a[1]+(b[1]-a[1])*(t*t*(3-2*t))};
+const altK=[[0,0],[.22,100],[.48,400],[.7,90000],[1,384400]],velK=[[0,0],[.22,3700],[.48,27600],[.7,8000],[1,5800]],tK=[[0,0],[.22,180],[.48,5400],[.7,140000],[1,259200]];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function hud(p){$('#hAlt').textContent=fmt(lerpK(altK,p))+' km';$('#hVel').textContent=fmt(lerpK(velK,p))+' km/h';
+ const s=lerpK(tK,p);$('#hT').textContent=`T+${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(Math.floor(s%60))}`;$('#hBar').style.width=(p*100)+'%'}
+hud(0);
+
+if(window.gsap&&window.ScrollTrigger&&!reduce){
+ gsap.registerPlugin(ScrollTrigger);
+ if(window.Lenis){const lenis=new Lenis({lerp:.09});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');if(id.length>1){e.preventDefault();lenis.scrollTo(id==='#top'?0:id,{offset:id==='#hero'?0:-70})}}))}
+ const tl=gsap.timeline({scrollTrigger:{trigger:'#hero',start:'top top',end:'+=420%',pin:true,scrub:.6,onUpdate:s=>{P=s.progress;hud(P)}}});
+ tl.to('#c0',{opacity:0,y:-60,duration:.1},.04).to('#hint',{opacity:0,duration:.05},.02)
+   .fromTo('#c1',{opacity:0,y:50},{opacity:1,y:0,duration:.07},.14).to('#c1',{opacity:0,y:-50,duration:.07},.3)
+   .fromTo('#c2',{opacity:0,y:50},{opacity:1,y:0,duration:.07},.4).to('#c2',{opacity:0,y:-50,duration:.07},.56)
+   .fromTo('#cm',{opacity:0,y:50},{opacity:1,y:0,duration:.07},.64).to('#cm',{opacity:0,y:-50,duration:.06},.78)
+   .fromTo('#c3',{opacity:0,y:50},{opacity:1,y:0,duration:.07},.86).to({},{duration:.03},.97);
+ gsap.utils.toArray('.rv').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+ gsap.utils.toArray('.st .tr i').forEach(el=>gsap.to(el,{scaleX:1,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
+ document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35,duration:.4})});b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.6,ease:'elastic.out(1,.4)'}))});
+}else{document.querySelectorAll('.rv').forEach(e=>{e.style.opacity=1;e.style.transform='none'});document.querySelectorAll('.st .tr i').forEach(e=>e.style.transform='none');['#c1','#c2','#cm','#c3'].forEach(s=>$(s).style.display='none')}
+}
+</script>
+</body>
+</html>
